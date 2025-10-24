@@ -2,7 +2,12 @@
 
 import { useState, useEffect } from 'react'
 import { DatabaseService, TreeMeasurement } from '@/lib/database'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+
+type TreeMeasurementWithProject = TreeMeasurement & { 
+  projects: { name: string; project_type: string }
+  profiles: { full_name: string }
+}
+import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import Navigation from '@/components/Navigation'
@@ -13,18 +18,15 @@ import {
   Search,
   Filter,
   Leaf,
-  Calendar,
-  BarChart3,
   Edit,
   Eye,
-  CheckCircle,
-  XCircle,
-  Clock
+  Calendar,
+  BarChart3
 } from 'lucide-react'
 
 export default function CommunityMeasurementsPage() {
-  const [measurements, setMeasurements] = useState<TreeMeasurement[]>([])
-  const [selectedMeasurement, setSelectedMeasurement] = useState<TreeMeasurement | null>(null)
+  const [measurements, setMeasurements] = useState<TreeMeasurementWithProject[]>([])
+  const [selectedMeasurement, setSelectedMeasurement] = useState<TreeMeasurementWithProject | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -43,7 +45,7 @@ export default function CommunityMeasurementsPage() {
       const userMeasurements = data.filter(m => 
         m.profiles?.full_name === 'Test User' // In real app, filter by current user
       )
-      setMeasurements(userMeasurements)
+      setMeasurements(userMeasurements as TreeMeasurementWithProject[])
     } catch (error) {
       console.error('Failed to load measurements:', error)
     } finally {
@@ -51,7 +53,7 @@ export default function CommunityMeasurementsPage() {
     }
   }
 
-  const handleMeasurementClick = (measurement: TreeMeasurement) => {
+  const handleMeasurementClick = (measurement: TreeMeasurementWithProject) => {
     setSelectedMeasurement(measurement)
     setIsModalOpen(true)
   }
@@ -77,7 +79,7 @@ export default function CommunityMeasurementsPage() {
 
   const filteredMeasurements = measurements.filter(measurement => {
     const matchesSearch = measurement.tree_id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         measurement.projects?.name.toLowerCase().includes(searchTerm.toLowerCase())
+                          measurement.projects?.name.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesFilter = filterStatus === 'all' || measurement.verification_status === filterStatus
     return matchesSearch && matchesFilter
   })

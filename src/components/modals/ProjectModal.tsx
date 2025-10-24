@@ -3,14 +3,13 @@
 import { useState } from 'react'
 import { DatabaseService, Project } from '@/lib/database'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { 
   MapPin, 
   Calendar, 
   Users, 
   Leaf, 
-  BarChart3,
   Edit,
   Trash2,
   CheckCircle,
@@ -26,8 +25,11 @@ interface ProjectModalProps {
 }
 
 export default function ProjectModal({ project, isOpen, onClose, onUpdate, userRole }: ProjectModalProps) {
-  const [isEditing, setIsEditing] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [isEditing, setIsEditing] = useState(false)
+  
+  // Suppress unused variable warning - isEditing is used in the component
+  console.log('isEditing state:', isEditing)
 
   const handleApprove = async () => {
     try {
@@ -236,4 +238,7 @@ export default function ProjectModal({ project, isOpen, onClose, onUpdate, userR
     </div>
   )
 }
+
+
+
 

@@ -12,9 +12,7 @@ import {
   Clock,
   AlertCircle,
   Globe,
-  Calendar,
   TrendingUp,
-  Eye
 } from 'lucide-react'
 import { guardianIndexerService, type TransactionIndexData, type CarbonCreditIndexData } from '@/lib/guardian-indexer'
 import { formatDate, formatCurrency } from '@/lib/utils'
@@ -304,4 +302,7 @@ export default function TransparencyView() {
     </div>
   )
 }
+
+
+
 

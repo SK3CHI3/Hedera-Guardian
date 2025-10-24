@@ -13,6 +13,7 @@ export interface Project {
     region: string
   }
   status: 'planning' | 'active' | 'completed' | 'paused'
+  verification_status: 'pending' | 'verified' | 'rejected'
   start_date: string
   end_date: string | null
   target_trees: number
@@ -161,7 +162,7 @@ export class DatabaseService {
     const { data, error } = await query
     if (error) throw error
     return data as (CarbonCredit & { 
-      projects: { name: string; project_type: string; location: any }
+      projects: { name: string; project_type: string; location: Record<string, unknown> }
       profiles?: { full_name: string; organization: string }
     })[]
   }
@@ -182,7 +183,7 @@ export class DatabaseService {
 
     if (error) throw error
     return data as (CarbonCredit & { 
-      projects: { name: string; project_type: string; location: any }
+      projects: { name: string; project_type: string; location: Record<string, unknown> }
     })[]
   }
 
@@ -285,14 +286,13 @@ export class DatabaseService {
 
   // Dashboard Stats
   static async getDashboardStats(userId: string, role: string) {
-    const stats: any = {}
+    const stats: Record<string, unknown> = {}
 
     if (role === 'community') {
       // Community leader stats
-      const [projects, measurements, credits] = await Promise.all([
+      const [projects, measurements] = await Promise.all([
         this.getProjects(userId),
-        this.getMeasurements(),
-        this.getCarbonCredits()
+        this.getMeasurements()
       ])
 
       const userProjects = projects.filter(p => p.community_leader_id === userId)

@@ -5,11 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { 
-  TreePine, 
   MapPin, 
   Users, 
   Calendar,
-  TrendingUp,
   Shield,
   ExternalLink,
   Eye
@@ -232,4 +230,7 @@ export default function ProjectsView() {
     </div>
   )
 }
+
+
+
 

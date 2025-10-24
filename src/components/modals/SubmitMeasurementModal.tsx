@@ -3,12 +3,8 @@
 import { useState, useEffect } from 'react'
 import { DatabaseService, Project } from '@/lib/database'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { 
   Leaf, 
-  MapPin, 
-  Calendar, 
-  BarChart3,
   Save,
   X
 } from 'lucide-react'
@@ -92,7 +88,7 @@ export default function SubmitMeasurementModal({ isOpen, onClose, onSuccess }: S
       console.log('Submitting measurement:', measurementData)
 
       // Submit to database
-      const result = await DatabaseService.createTreeMeasurement(measurementData)
+      const result = await DatabaseService.createMeasurement(measurementData)
       
       if (result) {
         setSuccess(true)
@@ -340,4 +336,7 @@ export default function SubmitMeasurementModal({ isOpen, onClose, onSuccess }: S
     </div>
   )
 }
+
+
+
 

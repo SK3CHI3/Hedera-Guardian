@@ -237,9 +237,9 @@ export class BlockchainIntegrationService {
       }
 
       // Step 2: Verify buyer wallet connection
-      const buyerWallet = await this.walletService.getConnectedWallet(buyerId)
-      if (!buyerWallet) {
-        throw new Error('Buyer wallet not connected')
+      const buyerWallet = this.walletService.getCurrentUser()
+      if (!buyerWallet || buyerWallet.accountId !== buyerId) {
+        throw new Error('Buyer wallet not connected or account mismatch')
       }
 
       // Step 3: Transfer HTS tokens
@@ -280,6 +280,10 @@ export class BlockchainIntegrationService {
   async getProjectTransparencyData(projectId: string): Promise<ProjectTransparencyData> {
     try {
       const project = await this.getProjectById(projectId)
+      if (!project) {
+        throw new Error('Project not found')
+      }
+      
       const measurements = await this.getProjectMeasurements(projectId)
       const credits = await this.getProjectCredits(projectId)
       const transactions = await this.getProjectTransactions(projectId)
@@ -356,66 +360,83 @@ export class BlockchainIntegrationService {
   }
 
   // Private helper methods
-  private generateProjectHash(project: any): string {
+  private generateProjectHash(project: Record<string, unknown>): string {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const crypto = require('crypto')
     const projectString = JSON.stringify(project)
     return crypto.createHash('sha256').update(projectString).digest('hex')
   }
 
-  private generateMeasurementHash(measurement: any): string {
+  private generateMeasurementHash(measurement: Record<string, unknown>): string {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const crypto = require('crypto')
     const measurementString = JSON.stringify(measurement)
     return crypto.createHash('sha256').update(measurementString).digest('hex')
   }
 
-  private generateCreditHash(credit: any): string {
+  private generateCreditHash(credit: Record<string, unknown>): string {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const crypto = require('crypto')
     const creditString = JSON.stringify(credit)
     return crypto.createHash('sha256').update(creditString).digest('hex')
   }
 
-  private async createGuardianWorkflow(project: any): Promise<string> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private async createGuardianWorkflow(_project: Record<string, unknown>): Promise<string> {
     // Implementation for creating Guardian workflow
+    // TODO: Implement Guardian workflow creation
     return `workflow_${Date.now()}`
   }
 
-  private async updateProjectCarbonSequestration(projectId: string, amount: number): Promise<void> {
+  private async updateProjectCarbonSequestration(_projectId: string, _amount: number): Promise<void> {
     // Implementation for updating project carbon sequestration
-    console.log(`Updating project ${projectId} carbon sequestration by ${amount}`)
+    console.log(`Updating project ${_projectId} carbon sequestration by ${_amount}`)
   }
 
-  private async getCreditById(creditId: string): Promise<BlockchainCredit | null> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private async getCreditById(_creditId: string): Promise<BlockchainCredit | null> {
     // Implementation for getting credit by ID
+    // TODO: Implement credit retrieval by ID
     return null
   }
 
-  private async updateCreditStatus(creditId: string, status: string): Promise<void> {
+  private async updateCreditStatus(_creditId: string, _status: string): Promise<void> {
     // Implementation for updating credit status
-    console.log(`Updating credit ${creditId} status to ${status}`)
+    console.log(`Updating credit ${_creditId} status to ${_status}`)
   }
 
-  private async getProjectById(projectId: string): Promise<BlockchainProject | null> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private async getProjectById(_projectId: string): Promise<BlockchainProject | null> {
     // Implementation for getting project by ID
+    // TODO: Implement project retrieval by ID
     return null
   }
 
-  private async getProjectMeasurements(projectId: string): Promise<BlockchainMeasurement[]> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private async getProjectMeasurements(_projectId: string): Promise<BlockchainMeasurement[]> {
     // Implementation for getting project measurements
+    // TODO: Implement project measurements retrieval
     return []
   }
 
-  private async getProjectCredits(projectId: string): Promise<BlockchainCredit[]> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private async getProjectCredits(_projectId: string): Promise<BlockchainCredit[]> {
     // Implementation for getting project credits
+    // TODO: Implement project credits retrieval
     return []
   }
 
-  private async getProjectTransactions(projectId: string): Promise<BlockchainTransaction[]> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private async getProjectTransactions(_projectId: string): Promise<BlockchainTransaction[]> {
     // Implementation for getting project transactions
+    // TODO: Implement project transactions retrieval
     return []
   }
 
-  private async calculateTransparencyScore(projectId: string): Promise<number> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  private async calculateTransparencyScore(_projectId: string): Promise<number> {
     // Implementation for calculating transparency score
+    // TODO: Implement transparency score calculation
     return 85 // Example score
   }
 }
@@ -425,15 +446,15 @@ interface ProjectTransparencyData {
   project: {
     id: string
     name: string
-    location: any
+    location: Record<string, unknown>
     methodology: string
     verification_status: string
     hedera_transaction_id?: string
     guardian_workflow_id?: string
   }
-  measurements: any[]
-  credits: any[]
-  transactions: any[]
+  measurements: Record<string, unknown>[]
+  credits: Record<string, unknown>[]
+  transactions: Record<string, unknown>[]
   transparency_score: number
   blockchain_verification: {
     project_verified: boolean

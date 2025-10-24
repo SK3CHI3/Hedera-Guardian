@@ -2,6 +2,12 @@
 
 import { useState, useEffect } from 'react'
 import { DatabaseService, Project, TreeMeasurement, CarbonCredit } from '@/lib/database'
+
+type ProjectWithProfile = Project & { profiles: { full_name: string; organization: string } }
+type MeasurementWithRelations = TreeMeasurement & { 
+  projects: { name: string; project_type: string }
+  profiles: { full_name: string }
+}
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -37,11 +43,10 @@ export default function NGODashboard() {
     verifiedCredits: 0,
     totalProjects: 0
   })
-  const [projects, setProjects] = useState<Project[]>([])
-  const [measurements, setMeasurements] = useState<TreeMeasurement[]>([])
+  const [projects, setProjects] = useState<ProjectWithProfile[]>([])
+  const [measurements, setMeasurements] = useState<MeasurementWithRelations[]>([])
   const [credits, setCredits] = useState<CarbonCredit[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<'projects' | 'measurements' | 'credits'>('projects')
 
   useEffect(() => {
@@ -58,12 +63,12 @@ export default function NGODashboard() {
         DatabaseService.getCarbonCredits()
       ])
 
-      setStats(statsData)
-      setProjects(projectsData)
-      setMeasurements(measurementsData)
+      setStats(statsData as unknown as DashboardStats)
+      setProjects(projectsData as ProjectWithProfile[])
+      setMeasurements(measurementsData as MeasurementWithRelations[])
       setCredits(creditsData)
     } catch (err) {
-      setError('Failed to load dashboard data')
+      console.error('Failed to load dashboard data:', err)
       console.error('Dashboard error:', err)
     } finally {
       setLoading(false)

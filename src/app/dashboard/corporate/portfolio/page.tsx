@@ -21,9 +21,13 @@ import {
   Download
 } from 'lucide-react'
 
+type CreditWithProject = CarbonCredit & { 
+  projects: { name: string; project_type: string; location: Record<string, unknown> }
+}
+
 export default function CorporatePortfolioPage() {
-  const [credits, setCredits] = useState<CarbonCredit[]>([])
-  const [selectedCredit, setSelectedCredit] = useState<CarbonCredit | null>(null)
+  const [credits, setCredits] = useState<CreditWithProject[]>([])
+  const [selectedCredit, setSelectedCredit] = useState<CreditWithProject | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
@@ -45,7 +49,7 @@ export default function CorporatePortfolioPage() {
     }
   }
 
-  const handleCreditClick = (credit: CarbonCredit) => {
+  const handleCreditClick = (credit: CreditWithProject) => {
     setSelectedCredit(credit)
     setIsModalOpen(true)
   }
@@ -69,7 +73,7 @@ export default function CorporatePortfolioPage() {
   }
 
   const filteredCredits = credits.filter(credit => {
-    const matchesSearch = credit.projects?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    const matchesSearch = credit.project?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          credit.token_id?.toLowerCase().includes(searchTerm.toLowerCase())
     const matchesFilter = filterStatus === 'all' || credit.status === filterStatus
     return matchesSearch && matchesFilter
@@ -220,8 +224,8 @@ export default function CorporatePortfolioPage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    {getProjectTypeIcon(credit.projects?.project_type || 'tree_planting')}
-                    <CardTitle className="text-lg">{credit.projects?.name}</CardTitle>
+                    {getProjectTypeIcon(credit.project?.project_type || 'tree_planting')}
+                    <CardTitle className="text-lg">{credit.project?.name}</CardTitle>
                   </div>
                   <Badge className={getStatusColor(credit.status)}>
                     {credit.status}
@@ -249,7 +253,7 @@ export default function CorporatePortfolioPage() {
                   {credit.projects?.location && (
                     <div className="flex items-center gap-2 text-sm text-gray-500">
                       <MapPin className="w-4 h-4" />
-                      {credit.projects.location.name}
+                      {(credit.projects.location as { name: string }).name}
                     </div>
                   )}
                   
@@ -340,4 +344,7 @@ export default function CorporatePortfolioPage() {
     </div>
   )
 }
+
+
+
 

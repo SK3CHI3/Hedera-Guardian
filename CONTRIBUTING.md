@@ -265,3 +265,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Ready to make a difference?** Start by forking the repository and creating your first issue or pull request. Every contribution helps build a more sustainable future! 🌱
 
+
+
+
+
+
+

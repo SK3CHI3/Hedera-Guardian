@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { DatabaseService, Project } from '@/lib/database'
+
+type ProjectWithProfile = Project & { profiles: { full_name: string; organization: string } }
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -13,17 +15,15 @@ import {
   Filter,
   MapPin,
   Calendar,
-  Users,
   Leaf,
-  BarChart3,
   Edit,
   Eye,
   Trash2
 } from 'lucide-react'
 
 export default function CommunityProjectsPage() {
-  const [projects, setProjects] = useState<Project[]>([])
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  const [projects, setProjects] = useState<ProjectWithProfile[]>([])
+  const [selectedProject, setSelectedProject] = useState<ProjectWithProfile | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
@@ -37,7 +37,7 @@ export default function CommunityProjectsPage() {
     try {
       setLoading(true)
       const data = await DatabaseService.getProjects('f3c3b2e3-019c-4182-8ef3-7aaca6d55e8f')
-      setProjects(data)
+      setProjects(data as ProjectWithProfile[])
     } catch (error) {
       console.error('Failed to load projects:', error)
     } finally {
@@ -45,7 +45,7 @@ export default function CommunityProjectsPage() {
     }
   }
 
-  const handleProjectClick = (project: Project) => {
+  const handleProjectClick = (project: ProjectWithProfile) => {
     setSelectedProject(project)
     setIsModalOpen(true)
   }

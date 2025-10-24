@@ -41,7 +41,6 @@ export default function CorporateDashboard() {
   const [myCredits, setMyCredits] = useState<CarbonCredit[]>([])
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<'marketplace' | 'portfolio'>('marketplace')
 
   useEffect(() => {
@@ -58,12 +57,12 @@ export default function CorporateDashboard() {
         DatabaseService.getTransactions('d55e7eeb-6440-4ce8-a6fd-506293031914')
       ])
 
-      setStats(statsData)
+      setStats(statsData as unknown as DashboardStats)
       setAvailableCredits(availableData)
       setMyCredits(myCreditsData)
       setTransactions(transactionsData)
     } catch (err) {
-      setError('Failed to load dashboard data')
+      console.error('Failed to load dashboard data:', err)
       console.error('Dashboard error:', err)
     } finally {
       setLoading(false)
@@ -430,7 +429,7 @@ export default function CorporateDashboard() {
                           </div>
                           <div>
                             <div className="font-medium text-gray-900">
-                              {transaction.carbon_credits.projects.name}
+                              {transaction.carbon_credit?.project?.name || 'Unknown Project'}
                             </div>
                             <div className="text-sm text-gray-500">
                               {transaction.amount} tons • ${transaction.price_per_ton}/ton

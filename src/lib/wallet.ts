@@ -33,9 +33,9 @@ export class WalletService {
     }
 
     return {
-      hashpack: !!(window as any).hashpack,
-      blade: !!(window as any).blade,
-      metamask: !!(window as any).ethereum
+      hashpack: !!(window as unknown as { hashpack?: unknown }).hashpack,
+      blade: !!(window as unknown as { blade?: unknown }).blade,
+      metamask: !!(window as unknown as { ethereum?: unknown }).ethereum
     }
   }
 
@@ -44,12 +44,12 @@ export class WalletService {
    */
   async connectHashPack(): Promise<{ success: boolean; user?: WalletUser; error?: string }> {
     try {
-      if (typeof window === 'undefined' || !(window as any).hashpack) {
+      if (typeof window === 'undefined' || !(window as unknown as { hashpack?: unknown }).hashpack) {
         return { success: false, error: 'HashPack wallet not found. Please install HashPack browser extension.' }
       }
 
       // Check if HashPack is available and request connection
-      const hashpack = (window as any).hashpack
+      const hashpack = (window as unknown as { hashpack: { connect: () => Promise<{ account: string }> } }).hashpack
       
       // Request connection to HashPack
       const connectionResult = await hashpack.connect()
@@ -59,10 +59,6 @@ export class WalletService {
       }
 
       const accountId = connectionResult.account
-      
-      // Create Hedera Wallet instance using the connected account
-      // Note: HashPack handles the private key internally
-      const accountIdObj = AccountId.fromString(accountId)
       
       // For HashPack, we need to use their signing methods
       // The actual private key is managed by HashPack
@@ -86,11 +82,11 @@ export class WalletService {
    */
   async connectBlade(): Promise<{ success: boolean; user?: WalletUser; error?: string }> {
     try {
-      if (typeof window === 'undefined' || !(window as any).blade) {
+      if (typeof window === 'undefined' || !(window as unknown as { blade?: unknown }).blade) {
         return { success: false, error: 'Blade wallet not found. Please install Blade browser extension.' }
       }
 
-      const blade = (window as any).blade
+      const blade = (window as unknown as { blade: { connect: () => Promise<{ account: string }> } }).blade
       
       // Request connection to Blade
       const connectionResult = await blade.connect()
@@ -121,11 +117,11 @@ export class WalletService {
    */
   async connectMetaMask(): Promise<{ success: boolean; user?: WalletUser; error?: string }> {
     try {
-      if (typeof window === 'undefined' || !(window as any).ethereum) {
+      if (typeof window === 'undefined' || !(window as unknown as { ethereum?: unknown }).ethereum) {
         return { success: false, error: 'MetaMask wallet not found. Please install MetaMask browser extension.' }
       }
 
-      const ethereum = (window as any).ethereum
+      const ethereum = (window as unknown as { ethereum: { request: (args: { method: string; params?: unknown[] }) => Promise<unknown> } }).ethereum
       const accounts = await ethereum.request({ method: 'eth_requestAccounts' }) as string[]
       
       if (!accounts || accounts.length === 0) {
@@ -158,7 +154,7 @@ export class WalletService {
       const accountIdObj = AccountId.fromString(accountId)
       const privateKeyObj = PrivateKey.fromString(privateKey)
       
-      const wallet = new Wallet(accountIdObj, privateKeyObj, this.client)
+      const wallet = new Wallet(accountIdObj, privateKeyObj)
       
       // Test the wallet by getting account balance
       await wallet.getAccountBalance()
@@ -230,27 +226,27 @@ export class WalletService {
       if (this.wallet) {
         const messageBytes = new TextEncoder().encode(message)
         const signatureBytes = await this.wallet.sign([messageBytes])
-        signature = Buffer.from(signatureBytes[0]).toString('hex')
+        signature = Buffer.from(signatureBytes[0] as unknown as Uint8Array).toString('hex')
       } else {
         // Use browser wallet APIs for signing
         switch (this.currentUser.walletType) {
           case 'hashpack':
-            if (!(window as any).hashpack) {
+            if (!(window as unknown as { hashpack?: unknown }).hashpack) {
               return { success: false, error: 'HashPack wallet not available' }
             }
-            signature = await (window as any).hashpack.signMessage(message)
+            signature = await (window as unknown as { hashpack: { signMessage: (message: string) => Promise<string> } }).hashpack.signMessage(message)
             break
           case 'blade':
-            if (!(window as any).blade) {
+            if (!(window as unknown as { blade?: unknown }).blade) {
               return { success: false, error: 'Blade wallet not available' }
             }
-            signature = await (window as any).blade.signMessage(message)
+            signature = await (window as unknown as { blade: { signMessage: (message: string) => Promise<string> } }).blade.signMessage(message)
             break
           case 'metamask':
-            if (!(window as any).ethereum) {
+            if (!(window as unknown as { ethereum?: unknown }).ethereum) {
               return { success: false, error: 'MetaMask wallet not available' }
             }
-            signature = await (window as any).ethereum.request({
+            signature = await (window as unknown as { ethereum: { request: (args: { method: string; params?: unknown[] }) => Promise<unknown> } }).ethereum.request({
               method: 'personal_sign',
               params: [message, this.currentUser.accountId]
             }) as string

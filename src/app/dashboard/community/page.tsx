@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { DatabaseService, Project, TreeMeasurement } from '@/lib/database'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -40,13 +40,8 @@ export default function CommunityDashboard() {
   const [projects, setProjects] = useState<Project[]>([])
   const [recentMeasurements, setRecentMeasurements] = useState<TreeMeasurement[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    loadDashboardData()
-  }, [])
-
-  const loadDashboardData = async () => {
+  const loadDashboardData = useCallback(async () => {
     try {
       setLoading(true)
       const [statsData, projectsData, measurementsData] = await Promise.all([
@@ -55,7 +50,7 @@ export default function CommunityDashboard() {
         DatabaseService.getMeasurements()
       ])
 
-      setStats(statsData)
+      setStats(statsData as unknown as DashboardStats)
       setProjects(projectsData)
       
       // Get recent measurements for user's projects
@@ -65,12 +60,16 @@ export default function CommunityDashboard() {
       ).slice(0, 5)
       setRecentMeasurements(userMeasurements)
     } catch (err) {
-      setError('Failed to load dashboard data')
+      console.error('Failed to load dashboard data:', err)
       console.error('Dashboard error:', err)
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    loadDashboardData()
+  }, [loadDashboardData])
 
   const getStatusColor = (status: string) => {
     switch (status) {

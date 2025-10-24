@@ -1,15 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import { DatabaseService, CarbonCredit } from '@/lib/database'
+import { CarbonCredit } from '@/lib/database'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { 
   Leaf, 
   MapPin, 
   Calendar, 
-  DollarSign,
   ShoppingCart,
   CheckCircle,
   XCircle,
@@ -19,7 +18,7 @@ import {
 
 interface CreditModalProps {
   credit: CarbonCredit & { 
-    projects: { name: string; project_type: string; location: any }
+    projects: { name: string; project_type: string; location: Record<string, unknown> }
     profiles?: { full_name: string; organization: string }
   }
   isOpen: boolean
@@ -30,7 +29,6 @@ interface CreditModalProps {
 
 export default function CreditModal({ credit, isOpen, onClose, onUpdate, userRole }: CreditModalProps) {
   const [loading, setLoading] = useState(false)
-  const [showPurchaseForm, setShowPurchaseForm] = useState(false)
 
   const handlePurchase = async () => {
     try {
@@ -155,7 +153,7 @@ export default function CreditModal({ credit, isOpen, onClose, onUpdate, userRol
                         <div className="text-sm text-gray-500">Location</div>
                         <div className="flex items-center gap-2">
                           <MapPin className="w-4 h-4" />
-                          {credit.projects.location.name}
+                          {(credit.projects.location as { name: string }).name}
                         </div>
                       </div>
                     )}

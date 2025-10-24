@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react'
 import { DatabaseService, Project, CarbonCredit, Transaction, Notification } from '@/lib/database'
+
+type ProjectWithProfile = Project & { profiles: { full_name: string; organization: string } }
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -10,19 +12,13 @@ import ProfileDropdown from '@/components/ProfileDropdown'
 import { 
   Settings, 
   Users, 
-  TrendingUp, 
   DollarSign, 
   BarChart3,
   Eye,
   Edit,
   Trash2,
-  Shield,
   AlertTriangle,
-  CheckCircle,
-  Clock,
   Leaf,
-  MapPin,
-  Calendar,
   Activity,
   Download
 } from 'lucide-react'
@@ -43,12 +39,11 @@ export default function AdminDashboard() {
     totalUsers: 0,
     totalValue: 0
   })
-  const [projects, setProjects] = useState<Project[]>([])
+  const [projects, setProjects] = useState<ProjectWithProfile[]>([])
   const [credits, setCredits] = useState<CarbonCredit[]>([])
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState<'overview' | 'projects' | 'credits' | 'transactions' | 'users'>('overview')
 
   useEffect(() => {
@@ -66,13 +61,13 @@ export default function AdminDashboard() {
         DatabaseService.getNotifications('fa40dd65-1ffa-4696-aa0c-9649b3343fc9')
       ])
 
-      setStats(statsData)
-      setProjects(projectsData)
+      setStats(statsData as unknown as DashboardStats)
+      setProjects(projectsData as ProjectWithProfile[])
       setCredits(creditsData)
       setTransactions(transactionsData)
       setNotifications(notificationsData)
     } catch (err) {
-      setError('Failed to load dashboard data')
+      console.error('Failed to load dashboard data:', err)
       console.error('Dashboard error:', err)
     } finally {
       setLoading(false)
@@ -333,7 +328,7 @@ export default function AdminDashboard() {
                         </div>
                         <div>
                           <div className="font-medium text-gray-900">
-                            {transaction.carbon_credits.projects.name}
+                            {transaction.carbon_credit?.project?.name || 'Unknown Project'}
                           </div>
                           <div className="text-sm text-gray-500">
                             {transaction.amount} tons • ${transaction.price_per_ton}/ton
@@ -533,7 +528,7 @@ export default function AdminDashboard() {
                         </div>
                         <div>
                           <h3 className="font-semibold text-gray-900">
-                            {transaction.carbon_credits.projects.name}
+                            {transaction.carbon_credit?.project?.name || 'Unknown Project'}
                           </h3>
                           <p className="text-sm text-gray-500">
                             Transaction ID: {transaction.id.slice(0, 8)}...

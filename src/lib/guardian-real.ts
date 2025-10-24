@@ -170,7 +170,7 @@ export class GuardianRealService {
   /**
    * Get Guardian Indexer data for visualization
    */
-  async getIndexerData(): Promise<any> {
+  async getIndexerData(): Promise<Record<string, unknown>> {
     try {
       const response = await fetch(`${this.guardianApiUrl}/api/v1/indexer/data`, {
         headers: {
@@ -192,7 +192,7 @@ export class GuardianRealService {
   /**
    * Store project hash on Hedera for immutability
    */
-  private async storeProjectHash(project: any): Promise<string> {
+  private async storeProjectHash(project: Record<string, unknown>): Promise<string> {
     try {
       const projectHash = this.generateHash(project)
       
@@ -209,7 +209,7 @@ export class GuardianRealService {
   /**
    * Store measurement hash on Hedera for immutability
    */
-  private async storeMeasurementHash(measurement: any): Promise<string> {
+  private async storeMeasurementHash(measurement: Record<string, unknown>): Promise<string> {
     try {
       const measurementHash = this.generateHash(measurement)
       
@@ -226,7 +226,8 @@ export class GuardianRealService {
   /**
    * Generate hash for data integrity
    */
-  private generateHash(data: any): string {
+  private generateHash(data: Record<string, unknown>): string {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const crypto = require('crypto')
     const dataString = JSON.stringify(data)
     return crypto.createHash('sha256').update(dataString).digest('hex')

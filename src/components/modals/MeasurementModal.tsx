@@ -1,15 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { DatabaseService, TreeMeasurement } from '@/lib/database'
+import { TreeMeasurement } from '@/lib/database'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { 
   Leaf, 
-  MapPin, 
-  Calendar, 
-  BarChart3,
   CheckCircle,
   XCircle,
   Edit,
@@ -153,7 +150,7 @@ export default function MeasurementModal({ measurement, isOpen, onClose, onUpdat
                           <label className="text-sm font-medium text-gray-500">Health Status</label>
                           <select
                             value={formData.health_status}
-                            onChange={(e) => setFormData({...formData, health_status: e.target.value as any})}
+                            onChange={(e) => setFormData({...formData, health_status: e.target.value as 'excellent' | 'good' | 'fair' | 'poor'})}
                             className="w-full mt-1 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-carbon-500"
                           >
                             <option value="excellent">Excellent</option>
